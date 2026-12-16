@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { SITE_URL } from '@/lib/site';
+import { ogSharp, withOgSlot } from '@/lib/og-render';
 
 /**
  * GET /og/pack.jpg?src=<CDN image>&src=<CDN image>…  (1–4 sources)
@@ -78,7 +79,7 @@ type Rgb = { r: number; g: number; b: number };
  */
 async function backdropColour(flattened: Buffer): Promise<Rgb> {
   try {
-    const { data } = await sharp(flattened)
+    const { data } = await ogSharp(flattened)
       .resize(16, 16, { fit: 'fill' })
       .removeAlpha()
       .raw()
@@ -98,7 +99,7 @@ interface Tile {
 function fitTile(tile: Tile, cell: Cell): Promise<Buffer> {
   // `contain` keeps the whole product visible; cropping a square cut-out to a
   // wide tile chops the product.
-  return sharp(tile.image)
+  return ogSharp(tile.image)
     .resize(cell.width, cell.height, { fit: 'contain', background: tile.backdrop })
     .png()
     .toBuffer();
@@ -112,7 +113,7 @@ async function fetchTile(src: string): Promise<Tile | null> {
     const input = Buffer.from(await res.arrayBuffer());
     if (input.length === 0 || input.length > MAX_SOURCE_BYTES) return null;
     // Cap the working size — sources can be several thousand pixels wide.
-    const image = await sharp(input)
+    const image = await ogSharp(input)
       .rotate()
       .flatten({ background: '#ffffff' })
       .resize(WIDTH, WIDTH, { fit: 'inside', withoutEnlargement: true })
@@ -142,19 +143,23 @@ export async function GET(req: NextRequest) {
   if (sources.length === 0) return fallback();
 
   try {
-    // Lay out for the images that actually loaded, so a dead URL never leaves a hole.
-    const loaded = (await Promise.all(sources.map((src) => fetchTile(src)))).filter((t): t is Tile => !!t);
-    if (loaded.length === 0) return fallback();
+    const jpeg = await withOgSlot(async () => {
+      // Lay out for the images that actually loaded, so a dead URL never leaves a hole.
+      const loaded = (await Promise.all(sources.map((src) => fetchTile(src)))).filter((t): t is Tile => !!t);
+      if (loaded.length === 0) return null;
 
-    const cells = layout(loaded.length);
-    const tiles = await Promise.all(loaded.map((tile, i) => fitTile(tile, cells[i]!)));
+      const cells = layout(loaded.length);
+      const tiles = await Promise.all(loaded.map((tile, i) => fitTile(tile, cells[i]!)));
 
-    const jpeg = await sharp({
-      create: { width: WIDTH, height: HEIGHT, channels: 3, background: GUTTER },
-    })
-      .composite(tiles.map((input, i) => ({ input, left: cells[i]!.left, top: cells[i]!.top })))
-      .jpeg({ quality: 84, progressive: true, mozjpeg: true })
-      .toBuffer();
+      return sharp({
+        create: { width: WIDTH, height: HEIGHT, channels: 3, background: GUTTER },
+      })
+        .composite(tiles.map((input, i) => ({ input, left: cells[i]!.left, top: cells[i]!.top })))
+        .jpeg({ quality: 84, progressive: true, mozjpeg: true })
+        .toBuffer();
+    });
+    // Nothing loaded, or too many renders already queued — serve the site card.
+    if (!jpeg) return fallback();
 
     return new NextResponse(new Uint8Array(jpeg), {
       headers: {
