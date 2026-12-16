@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import sharp from 'sharp';
 import { SITE_URL } from '@/lib/site';
+import { ogSharp, withOgSlot } from '@/lib/og-render';
 
 /**
  * GET /og/share.jpg?src=<absolute CDN image URL>
@@ -45,19 +45,23 @@ export async function GET(req: NextRequest) {
   if (source.protocol !== 'https:' || !isShareableImageHost(source.hostname)) return fallback();
 
   try {
-    const res = await fetch(source.toString(), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (!res.ok) throw new Error(`Source image responded ${res.status}`);
-    const declared = Number(res.headers.get('content-length') || 0);
-    if (declared > MAX_SOURCE_BYTES) throw new Error('Source image too large');
-    const input = Buffer.from(await res.arrayBuffer());
-    if (input.length === 0 || input.length > MAX_SOURCE_BYTES) throw new Error('Source image too large');
+    const jpeg = await withOgSlot(async () => {
+      const res = await fetch(source.toString(), { cache: 'no-store', signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`Source image responded ${res.status}`);
+      const declared = Number(res.headers.get('content-length') || 0);
+      if (declared > MAX_SOURCE_BYTES) throw new Error('Source image too large');
+      const input = Buffer.from(await res.arrayBuffer());
+      if (input.length === 0 || input.length > MAX_SOURCE_BYTES) throw new Error('Source image too large');
 
-    const jpeg = await sharp(input)
-      .rotate()
-      .resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' })
-      .flatten({ background: '#ffffff' })
-      .jpeg({ quality: 82, progressive: true, mozjpeg: true })
-      .toBuffer();
+      return ogSharp(input)
+        .rotate()
+        .resize(WIDTH, HEIGHT, { fit: 'cover', position: 'centre' })
+        .flatten({ background: '#ffffff' })
+        .jpeg({ quality: 82, progressive: true, mozjpeg: true })
+        .toBuffer();
+    });
+    // Too many renders already queued — serve the site card, hold no memory.
+    if (!jpeg) return fallback();
 
     return new NextResponse(new Uint8Array(jpeg), {
       headers: {
