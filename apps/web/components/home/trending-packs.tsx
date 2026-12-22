@@ -53,7 +53,7 @@ export async function TrendingPacks() {
       <div className="container">
         <div className="flex justify-between items-end mb-8 md:mb-12">
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-normal">
-            Trending <span className="italic text-[#800020]">Packs</span>
+            Trending <span className="italic text-[#800020]">Corporate Gift Hampers</span>
           </h2>
           {/* On mobile the link lives under the row instead — see below. */}
           <Link

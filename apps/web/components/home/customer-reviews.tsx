@@ -225,7 +225,9 @@ export function CustomerReviews({ initialData }: { initialData?: ReviewCard[] })
           </h2>
           <div className="mt-4 flex items-center justify-center gap-2">
             <GoldStars rating={Math.round(average)} />
-            <span className="text-sm text-ink-2">from teams across India</span>
+            <span className="text-sm text-ink-2">
+              <b>{average.toFixed(1)} out of 5</b> from HR, admin and procurement teams across India
+            </span>
           </div>
         </div>
 

@@ -24,68 +24,59 @@ const REASONS = [
   {
     icon: BadgeIndianRupee,
     title: '₹0 today.',
-    desc: 'Place your order with zero payment and settle only once you’ve approved the branded mockup — per-box rates, GST, and any fees are line items you see before you pay, so finance can approve the same day.',
+    desc: 'Place your order with zero payment and settle only once you’ve approved the branded mockup. Per-box rates, GST and any fees are line items you see before you pay, so finance can approve the same day.',
   },
   {
     icon: CalendarCheck,
     title: 'Delivered in 10–15 days.',
-    desc: 'Timelines are confirmed before payment, so annual days and festival deadlines aren’t a gamble.',
+    desc: 'Timelines are confirmed before you pay, so annual days and year-end deadlines aren’t a gamble. We ship to any serviceable pincode in India.',
   },
   {
     icon: Eye,
     title: 'Branding you can see first.',
-    desc: 'Your logo is rendered on every product in a mockup you sign off before any money moves — so nothing about placement or print quality is a surprise when the boxes arrive.',
+    desc: 'Your logo is shown on every product in a mockup you sign off before any money moves. No surprises on placement or print quality when the boxes arrive.',
   },
   {
     icon: Gift,
-    title: 'Custom Gift Pack.',
-    desc: 'Create a custom gift pack within the budget you set. We’ll help you maximize every rupee!',
+    title: 'Hampers built to your budget.',
+    desc: 'Set a per-pack budget and build a customised hamper around it, item by item. We’ll help you get the most out of every rupee.',
   },
 ];
 
+// Keep these word-for-word with the SEO team's copy; the FAQPage JSON-LD is
+// generated from the same array, so page text and schema can't drift apart.
 const FAQS: Array<{ q: string; a: string; jsx?: ReactNode }> = [
   {
+    q: 'Which customised corporate gifts can I order in bulk?',
+    a: 'You can order customised corporate gifts across apparel, drinkware, stationery, bags, tech and gourmet hampers, or pick a ready-made corporate gift hamper. Common picks for employees are welcome kits, hoodies, steel bottles and diaries. For clients, teams usually choose gourmet and premium hampers. Your logo goes on each product, the box and the greeting card.',
+  },
+  {
     q: 'What is the minimum order quantity for corporate gifts?',
-    a: 'Most products on GIVOO start at a minimum of 10 units, and curated gift packs are commonly ordered from 25 upward. You set the exact quantity yourself and the per-box price updates live, so bulk employee and client gifting stays transparent whether you need 25 gifts or 2,500.',
+    a: 'Curated corporate gift packs start at 25 units. Many single products start at 10, and each product card shows its minimum. You set the quantity in the Gift Builder, and the per-pack price drops as the quantity goes up.',
   },
   {
     q: 'How does pricing work, and is GST included?',
-    a: 'Pricing is shown per box with GST and any fees as clear line items before you order — no hidden markup. You also pay ₹0 upfront and settle only after approving your branded mockup, which is why finance teams can approve the PO the same day. Compare rates across budget bands on Shop by Budget.',
-    jsx: (
-      <>
-        Pricing is shown per box with GST and any fees as clear line items before you order — no
-        hidden markup. You also pay ₹0 upfront and settle only after approving your branded mockup,
-        which is why finance teams can approve the PO the same day. Compare rates across budget
-        bands on{' '}
-        <Link href="/curated-packs/budget" className={linkClass}>
-          Shop by Budget
-        </Link>
-        .
-      </>
-    ),
+    a: 'Prices are shown per pack, with standard logo printing already included. Before you order, you see the per-pack rate, GST and any fees as separate lines, including the 2% payment gateway fee and the GST on it. You pay ₹0 today and settle only after you approve your branded mockup.',
   },
   {
     q: 'How do I add my company logo to the gifts?',
-    a: 'Upload your logo once in the Gift Builder and preview it rendered on every product — drinkware, diaries, apparel, or tech — before you pay. You approve a branded mockup first, so there are no surprises on placement or print quality, including on luxury corporate gifts with your logo.',
-    jsx: (
-      <>
-        Upload your logo once in the{' '}
-        <Link href="/box" className={linkClass}>
-          Gift Builder
-        </Link>{' '}
-        and preview it rendered on every product — drinkware, diaries, apparel, or tech — before you
-        pay. You approve a branded mockup first, so there are no surprises on placement or print
-        quality, including on luxury corporate gifts with your logo.
-      </>
-    ),
+    a: 'Upload your logo once in the Gift Builder. JPG, PNG, SVG, AI, EPS and PDF files up to 10 MB all work, though vector files print best. We place it on each product, the box and the greeting card, then share a mockup for you to approve, and nothing goes into production until you do.',
   },
   {
-    q: 'Can I send corporate gifts to remote or work-from-home employees?',
-    a: 'Orders currently ship as one consolidated delivery to a single address, so teams with distributed staff usually send the full batch to an office or a nominated coordinator and forward from there. Per-recipient delivery is in the works.',
+    q: 'Which cities do you deliver corporate gifts to?',
+    a: 'We deliver across India, to all serviceable pincodes. Our key delivery cities are Delhi, Gurgaon, Noida, Mumbai, Pune, Bangalore and Hyderabad. For any other location, enter your pincode at the delivery step to confirm we deliver there and see your delivery window.',
   },
   {
     q: 'How quickly can I get bulk corporate gifts delivered?',
-    a: 'Branded corporate gift orders are delivered in 10–15 days, with the timeline confirmed before you pay — so festival deadlines, annual days, and onboarding batches aren’t a gamble. For seasonal sends like Diwali or winter gifting, ordering early leaves room for logo proofing and dispatch.',
+    a: 'Most orders arrive 10 to 15 days after you approve the mockup, and the exact window for your pincode is confirmed before you pay. For New Year or any fixed date, approve your mockup at least 15 days ahead and tell us the date when you order. Public holidays and courier delays can move dates, so keep a few days of buffer.',
+  },
+  {
+    q: 'How much does delivery cost?',
+    a: 'Courier charges are worked out live from your pincode, the billable weight and the number of packs. The rate includes 18% GST and shows as its own line before you pay, so you know the full amount upfront.',
+  },
+  {
+    q: 'Can I send corporate gifts to remote or work-from-home employees?',
+    a: 'Not to individual addresses yet. Each order ships as one consolidated delivery to a single address, such as your office. Delivery to individual employees is coming soon.',
   },
 ];
 
@@ -104,41 +95,65 @@ export function HomeSeoContent({
       <section className="py-16 md:py-24">
         <div className="container">
           <h2 className={h2Class}>
-            Corporate Gifting, Perfectly Crafted{' '}
-            <span className="italic text-[#800020]">in Bulk</span>
+            Personalised Corporate Gifts{' '}
+            <span className="italic text-[#800020]">with Your Logo</span>
           </h2>
           <div className="mx-auto mt-6 max-w-3xl space-y-4 text-center text-base leading-relaxed text-[#5C5852]">
             <p>
-              GIVOO is India’s first self-serve bulk corporate gifting platform, built so you can
-              browse products, build a branded gift pack, and see a clear per-box price before you
-              commit to anything.
+              GIVOO makes customised corporate gifts simple to order in bulk. It is India’s first
+              self-serve bulk corporate gifting platform, so you can browse products, build a
+              branded pack and see a clear per-pack price before you commit to anything.
             </p>
             <p>
-              Whether you’re sending welcome kits to new joiners, thanking clients at year-end, or
-              kitting out a 300-person conference, you handle it in one place. Pick from 500+
-              curated products, add your logo to each product, the box and the greeting card, and
-              get an instant, GST-inclusive quote. No minimum-order phone call to sit through, no
-              “final pricing to follow” — what you see is what your finance team pays. It’s
-              corporate gifting that works the way online ordering should.
-            </p>
-            <p>
-              Start with ready-made corporate gift packs in{' '}
+              Pick from 500+ curated products or start with ready-made{' '}
               <Link href="/curated-packs" className={linkClass}>
-                Curated Packs
-              </Link>
-              , find employee gifts and client gifts{' '}
+                corporate gift hampers
+              </Link>{' '}
+              and gift sets. Your logo goes on each product, the box and the greeting card, so
+              every pack is a personalised corporate gift with your logo on it. You approve a
+              mockup first and see the per-pack rate, GST and fees as separate lines before you
+              pay.
+            </p>
+            <p>
+              Most teams shop by who the gift is for. There are{' '}
               <Link href="/curated-packs/occasions" className={linkClass}>
-                By Occasion
+                corporate gifts for employees
+              </Link>{' '}
+              such as{' '}
+              <Link href="/curated-packs/occasions/onboarding" className={linkClass}>
+                employee welcome kits
               </Link>
-              , plan bulk gifting{' '}
-              <Link href="/curated-packs/budget" className={linkClass}>
-                By Budget
+              , farewell gifts and appreciation gifts, and there are{' '}
+              <Link href="/curated-packs/occasions/client-gifting" className={linkClass}>
+                corporate gifts for clients
+              </Link>{' '}
+              for year-end and festive thank-yous. If budget comes first, start with{' '}
+              <Link href="/curated-packs/budget/under-500" className={linkClass}>
+                corporate gifts under ₹500
+              </Link>{' '}
+              or move up to{' '}
+              <Link href="/curated-packs/occasions/executive-gifting" className={linkClass}>
+                premium corporate gifts
+              </Link>{' '}
+              for senior leaders.
+            </p>
+            <p>
+              For the season ahead, see{' '}
+              <Link href="/curated-packs/occasions/new-year" className={linkClass}>
+                New Year corporate gifts
+              </Link>{' '}
+              and{' '}
+              <Link href="/curated-packs/occasions/winter-gifting" className={linkClass}>
+                winter gift packs
               </Link>
-              , or put together customized gift packs of branded gifts in the{' '}
+              . If you’d rather choose every item yourself, build a customised hamper in the{' '}
               <Link href="/box" className={linkClass}>
                 Gift Builder
-              </Link>
-              .
+              </Link>{' '}
+              and see the price per pack as you go. As a corporate gifting company in India, we
+              deliver bulk corporate gifts to Delhi, Gurgaon, Noida, Mumbai, Pune, Bangalore,
+              Hyderabad and every other serviceable pincode, and most orders arrive 10 to 15 days
+              after you approve the mockup.
             </p>
           </div>
 
@@ -169,8 +184,8 @@ export function HomeSeoContent({
       <section className="bg-white py-16 md:py-24">
         <div className="container">
           <h2 className={h2Class}>
-            Why Companies Choose GIVOO for{' '}
-            <span className="italic text-[#800020]">Corporate Gifting?</span>
+            Why Companies Choose GIVOO as Their{' '}
+            <span className="italic text-[#800020]">Corporate Gifting Company</span>
           </h2>
           <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {REASONS.map(({ icon: Icon, title, desc }) => (

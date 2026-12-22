@@ -51,7 +51,16 @@ const FESTIVAL_RE =
 
 // Seasonal picks pinned to the very top, in this order. Matched by name so a
 // slug rename in admin doesn't silently drop them back into the pack.
-const PINNED_OCCASIONS = ["christmas", "winter gifting", "new year", "farewell"];
+// Order set by the SEO team (Dec 2026).
+const PINNED_OCCASIONS = [
+  "new year",
+  "winter gifting",
+  "christmas",
+  "client gifting",
+  "onboarding",
+  "recognition & rewards",
+  "farewell",
+];
 const pinRank = (name: string) => PINNED_OCCASIONS.indexOf(name.trim().toLowerCase());
 
 // Pinned occasions first (in PINNED_OCCASIONS order), the rest untouched.

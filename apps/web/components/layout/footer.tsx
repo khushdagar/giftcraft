@@ -24,20 +24,22 @@ const LEGAL_LINKS: FooterLink[] = [
   ["/terms", "Terms & Conditions"],
 ];
 
+// Order set by the SEO team (Dec 2026).
 const FEATURED_OCCASION_SLUGS = [
-  "onboarding",
-  "diwali",
-  "events",
   "client-gifting",
-  "festive",
+  "onboarding",
   "recognition-rewards",
-  "sustainable-gifting",
+  "farewell",
+  "events",
+  "festive",
+  "diwali",
   "executive-gifting",
+  "sustainable-gifting",
 ];
 
 // Seasonal picks shown above the shortlist, in this order. Matched by name
 // (case-insensitive) so they don't depend on whatever slug admin gave them.
-const PINNED_OCCASION_NAMES = ["Christmas", "Winter Gifting", "New Year", "Farewell"];
+const PINNED_OCCASION_NAMES = ["New Year", "Winter Gifting", "Christmas"];
 
 // Same idea for the Categories column: the SEO team's shortlist, in this
 // order. Still intersected with the live product-bearing categories below so
@@ -177,6 +179,10 @@ export async function Footer() {
             <p className="max-w-[260px] text-[13px] leading-relaxed text-white">
               India&apos;s first self-serve bulk gifting platform. Browse, build,
               and order branded corporate gifts with transparent pricing.
+            </p>
+            <p className="mt-2.5 max-w-[260px] text-[13px] leading-relaxed text-white/70">
+              Delivering across India, including Delhi, Gurgaon, Noida, Mumbai, Pune, Bangalore
+              and Hyderabad.
             </p>
             <div className="mt-4 flex gap-3">
               <a

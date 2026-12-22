@@ -119,10 +119,10 @@ export function ShopByCategory({ initialData }: { initialData?: any[] }) {
     <section className="py-16 md:pt-24 pb-10 bg-white">
       <div className="container">
         <h2 className="text-4xl md:text-5xl text-center mb-2 font-serif font-normal">
-          Shop by <span className="italic text-[#800020]">Categories</span>
+          Shop Corporate Gifts <span className="italic text-[#800020]">by Category</span>
         </h2>
         <p className="text-center text-[#5C5852] text-sm mb-12">
-          Browse our range and find exactly what you have in mind.
+          Shop by product type, then mix items from any category into one customised pack with your logo.
         </p>
 
         {/* Desktop / tablet: static grid */}
