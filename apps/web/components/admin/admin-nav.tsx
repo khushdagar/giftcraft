@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Package, ShoppingBag, Users, Truck, BarChart3, Settings, Tag, Zap, Box, Gift, Sparkles, Mail, Megaphone, FileText, Star, IndianRupee, History, Shuffle, BellRing, BookOpen, Globe, Images, Wand2 } from 'lucide-react';
+import { LayoutDashboard, Package, ShoppingBag, Users, Truck, BarChart3, Settings, Tag, Zap, Box, Gift, Sparkles, Mail, Megaphone, FileText, Star, IndianRupee, History, Shuffle, BellRing, BookOpen, Globe, Images, Wand2, Film } from 'lucide-react';
 
 const NAV = [
   { section: "Overview", items: [
@@ -29,6 +29,7 @@ const NAV = [
     { href: "/admin/catalogues", icon: BookOpen, label: "Catalogues" },
     { href: "/admin/reviews", icon: Star, label: "Reviews" },
     { href: "/admin/blog", icon: FileText, label: "Blog" },
+    { href: "/admin/media", icon: Film, label: "Media" },
   ]},
   { section: "Marketing", items: [
     { href: "/admin/offers", icon: Megaphone, label: "Offers & Emails" },

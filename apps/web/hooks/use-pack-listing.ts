@@ -21,6 +21,7 @@ const EMPTY_FACETS: PackFacets = {
   brands: [],
   occasions: [],
   recipients: [],
+  sizes: [],
   priceBounds: { min: 0, max: 10000 },
 };
 
@@ -32,6 +33,7 @@ function buildUrl(scope: PackScope, filters: PackFilters, page: number): string 
   if (filters.brands.length) p.set('brands', filters.brands.join(','));
   if (filters.occasions.length) p.set('occasions', filters.occasions.join(','));
   if (filters.recipients.length) p.set('recipients', filters.recipients.join(','));
+  if (filters.sizes.length) p.set('sizes', filters.sizes.join(','));
   if (filters.priceMin != null) p.set('priceMin', String(filters.priceMin));
   if (filters.priceMax != null) p.set('priceMax', String(filters.priceMax));
   if (filters.search.trim()) p.set('search', filters.search.trim());
@@ -56,6 +58,7 @@ function isUntouched(f: PackFilters): boolean {
     f.brands.length === 0 &&
     f.occasions.length === 0 &&
     f.recipients.length === 0 &&
+    f.sizes.length === 0 &&
     f.priceMin == null &&
     f.priceMax == null &&
     f.search.trim() === '' &&

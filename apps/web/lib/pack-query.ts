@@ -27,10 +27,21 @@ export interface PackFilters {
   brands: string[];
   occasions: string[];
   recipients: string[];
+  /** Pack size buckets: '2' | '3' | '4' | '5' (5 = five or more items). */
+  sizes: string[];
   priceMin: number | null;
   priceMax: number | null;
   search: string;
   sort: 'featured' | 'price-asc' | 'price-desc';
+}
+
+/** Largest bucket is open-ended: a 6-item pack counts as "5-in-1 & more". */
+export const MAX_PACK_SIZE_BUCKET = 5;
+
+/** Size bucket for a pack ('2'…'5'), or null for single-item packs. */
+export function packSizeBucket(productCount: number): string | null {
+  if (productCount < 2) return null;
+  return String(Math.min(productCount, MAX_PACK_SIZE_BUCKET));
 }
 
 export const EMPTY_FILTERS: PackFilters = {
@@ -38,6 +49,7 @@ export const EMPTY_FILTERS: PackFilters = {
   brands: [],
   occasions: [],
   recipients: [],
+  sizes: [],
   priceMin: null,
   priceMax: null,
   search: '',
@@ -49,6 +61,7 @@ export interface PackFacets {
   brands: { brand: string; count: number }[];
   occasions: { id: string; name: string; count: number }[];
   recipients: { tag: string; count: number }[];
+  sizes: { size: string; count: number }[];
   priceBounds: { min: number; max: number };
 }
 
@@ -93,9 +106,14 @@ async function applyScope(list: PackListItem[], scope: PackScope): Promise<PackL
 function applyFilters(
   list: PackListItem[],
   f: PackFilters,
-  skip?: 'categories' | 'brands' | 'occasions' | 'recipients'
+  skip?: 'categories' | 'brands' | 'occasions' | 'recipients' | 'sizes'
 ): PackListItem[] {
   let out = list;
+  if (skip !== 'sizes' && f.sizes.length)
+    out = out.filter((p) => {
+      const b = packSizeBucket(p.productCount);
+      return b != null && f.sizes.includes(b);
+    });
   if (skip !== 'categories' && f.categories.length)
     out = out.filter((p) => p.categories.some((c) => f.categories.includes(c.id)));
   if (skip !== 'brands' && f.brands.length)
@@ -127,6 +145,13 @@ function buildFacets(scoped: PackListItem[], f: PackFilters): PackFacets {
   const byBrand = applyFilters(scoped, f, 'brands');
   const byOccasion = applyFilters(scoped, f, 'occasions');
   const byRecipient = applyFilters(scoped, f, 'recipients');
+  const bySize = applyFilters(scoped, f, 'sizes');
+
+  const sizeCounts = new Map<string, number>();
+  for (const p of bySize) {
+    const b = packSizeBucket(p.productCount);
+    if (b) sizeCounts.set(b, (sizeCounts.get(b) ?? 0) + 1);
+  }
 
   const catOptions = new Map<string, string>();
   const occOptions = new Map<string, string>();
@@ -173,6 +198,10 @@ function buildFacets(scoped: PackListItem[], f: PackFilters): PackFacets {
     }))
       .filter((r) => r.count > 0 || f.recipients.includes(r.tag))
       .sort((a, b) => a.tag.localeCompare(b.tag)),
+
+    sizes: ['2', '3', '4', '5']
+      .map((size) => ({ size, count: sizeCounts.get(size) ?? 0 }))
+      .filter((s) => s.count > 0 || f.sizes.includes(s.size)),
 
     priceBounds: { min: 0, max: prices.length ? Math.max(...prices) : 10000 },
   };

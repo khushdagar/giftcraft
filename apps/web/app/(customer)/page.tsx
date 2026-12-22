@@ -5,6 +5,7 @@ import { ShopByOccasion } from '@/components/home/shop-by-occasion';
 import { ShopByCategory } from '@/components/home/shop-by-category';
 import { TrendingProducts } from '@/components/home/trending-products';
 import { TrendingPacks } from '@/components/home/trending-packs';
+import { CorporateGiftSets } from '@/components/home/corporate-gift-sets';
 import { HowItWorks } from '@/components/home/how-it-works';
 import { DeliveryCities } from '@/components/home/delivery-cities';
 import { CustomerReviews } from '@/components/home/customer-reviews';
@@ -12,6 +13,7 @@ import { CuratedCollections } from '@/components/home/curated-collections';
 import { HomeSeoContent } from '@/components/home/home-seo-content';
 import { CTASection } from '@/components/home/cta-section';
 import { withPageSeo } from '@/lib/page-seo';
+import { getLiveHeroSlides } from '@/lib/home-hero';
 import {
   getFeaturedProducts,
   getHomePackOccasions,
@@ -46,21 +48,23 @@ export function generateMetadata() {
 }
 
 export default async function HomePage() {
-  const [featuredProducts, occasions, categories, reviews] = await Promise.all([
+  const [featuredProducts, occasions, categories, reviews, heroSlides] = await Promise.all([
     getFeaturedProducts(12),
     getHomePackOccasions(),
     getHomeCategories(),
     getFeaturedReviews(),
+    getLiveHeroSlides(),
   ]);
 
   return (
     <HomePageWrapper>
       <div className="bg-[#F5F1EB] min-h-screen overflow-x-hidden">
-        <HomeHero />
+        <HomeHero slides={heroSlides} />
         {/* <TrustStrip /> */}
         <ShopByOccasion initialData={occasions} />
         <TrendingProducts initialData={featuredProducts} />
         <TrendingPacks />
+        <CorporateGiftSets />
         <ShopByCategory initialData={categories} />
         <HowItWorks />
         <DeliveryCities />

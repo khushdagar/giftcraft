@@ -93,13 +93,41 @@ export async function getHomeCategories() {
         ],
       },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
-      select: { name: true, slug: true, imageUrl: true, description: true },
+      select: {
+        name: true,
+        slug: true,
+        imageUrl: true,
+        description: true,
+        // Fallback cover for a category with no uploaded image: a photo of one
+        // of its own (or its sub-categories') live products, so no tile ever
+        // renders as an empty gradient block.
+        products: {
+          where: { product: { status: 'active', isPack: false, images: { some: {} } } },
+          take: 1,
+          select: { product: { select: { images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { url: true } } } } },
+        },
+        children: {
+          where: { products: { some: { product: { status: 'active', isPack: false, images: { some: {} } } } } },
+          take: 1,
+          select: {
+            products: {
+              where: { product: { status: 'active', isPack: false, images: { some: {} } } },
+              take: 1,
+              select: { product: { select: { images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1, select: { url: true } } } } },
+            },
+          },
+        },
+      },
     });
 
     return categories.filter((c) => !isHiddenCategory(c)).map((c) => ({
       name: c.name,
       slug: c.slug,
-      image: c.imageUrl || null,
+      image:
+        c.imageUrl ||
+        c.products[0]?.product.images[0]?.url ||
+        c.children[0]?.products[0]?.product.images[0]?.url ||
+        null,
       // `description` is rich text authored in admin — strip the markup so the
       // card subtitle never renders raw tags.
       description: stripHtml(c.description).slice(0, 80),
