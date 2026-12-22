@@ -5,10 +5,10 @@ import Image from "next/image";
 export function HowItWorks() {
   const steps = [
     { icon: '/icons/browse.webp', title: 'Browse', desc: 'Explore 500+ curated products' },
-    { icon: '/icons/build.webp', title: 'Build', desc: 'Add & customize your gift pack' },
+    { icon: '/icons/build.webp', title: 'Build', desc: 'Add & customise your gift pack' },
     { icon: '/icons/brand.webp', title: 'Brand', desc: 'Upload your logo' },
-    { icon: '/icons/quote.webp', title: 'Quote', desc: 'Get instant transparent pricing' },
-    { icon: '/icons/order.webp', title: 'Order', desc: 'Pay & track delivery' },
+    { icon: '/icons/quote.webp', title: 'Quote', desc: 'See per-pack pricing with GST upfront' },
+    { icon: '/icons/order.webp', title: 'Approve & Pay', desc: 'Approve your mockup, pay, then track delivery' },
   ];
 
   return (
@@ -17,7 +17,7 @@ export function HowItWorks() {
         <h2 className="text-5xl md:text-6xl font-serif font-normal text-center mb-4">
           From browse to <span className="italic text-[#800020]">doorstep.</span>
         </h2>
-        <p className="text-center text-[#5C5852] mb-16">Five simple steps to perfectly branded gifts.</p>
+        <p className="text-center text-[#5C5852] mb-16">Five simple steps to customised corporate gifts with your logo.</p>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 sm:gap-4">
           {steps.map((step, i) => (

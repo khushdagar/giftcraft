@@ -6,6 +6,7 @@ import { ShopByCategory } from '@/components/home/shop-by-category';
 import { TrendingProducts } from '@/components/home/trending-products';
 import { TrendingPacks } from '@/components/home/trending-packs';
 import { HowItWorks } from '@/components/home/how-it-works';
+import { DeliveryCities } from '@/components/home/delivery-cities';
 import { CustomerReviews } from '@/components/home/customer-reviews';
 import { CuratedCollections } from '@/components/home/curated-collections';
 import { HomeSeoContent } from '@/components/home/home-seo-content';
@@ -27,10 +28,20 @@ export const revalidate = 3600;
 export function generateMetadata() {
   return withPageSeo('/', {
     // Title is used as-is (no brand suffix is appended)
-    title: "GIVOO — India's First Self-Serve Bulk Corporate Gifting Platform",
+    title: { absolute: 'Customised Corporate Gifts in Bulk with Logo | GIVOO' },
     description:
-      'Browse & Build branded gift packs for employees & clients, get instant bulk pricing with GST, and pay ₹0 until you approve your mockup. Delivered in 10–15 days.',
+      'Customised corporate gifts in bulk with your logo, from gift hampers to welcome kits. Pay after mockup approval. Delivery across India in 10–15 days.',
     alternates: { canonical: '/' },
+    openGraph: {
+      type: 'website',
+      siteName: 'GIVOO',
+      title: 'Customised Corporate Gifts in Bulk with Logo | GIVOO',
+      description:
+        'Customised corporate gifts in bulk with your logo, from gift hampers to welcome kits. Pay after mockup approval. Delivery across India in 10–15 days.',
+      url: '/',
+      images: ['/home-banners/Banners-01.jpg'],
+    },
+    twitter: { card: 'summary_large_image' },
   });
 }
 
@@ -52,6 +63,7 @@ export default async function HomePage() {
         <TrendingPacks />
         <ShopByCategory initialData={categories} />
         <HowItWorks />
+        <DeliveryCities />
         <CuratedCollections />
         <CustomerReviews initialData={reviews} />
         <HomeSeoContent categories={categories} />

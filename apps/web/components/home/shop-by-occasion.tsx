@@ -6,6 +6,25 @@ import Link from 'next/link';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { cdnSrcSet, clearSrcSetOnError } from '@/lib/cdn-srcset';
 
+// Homepage tile order set by the SEO team (Dec 2026). Listed slugs lead in
+// this order; any other occasion follows in its admin order. Diwali stays in
+// the first 8 so the homepage keeps a link to its landing page. Applied here
+// (not just server-side) because React Query refetches /api/pack-occasions.
+const HOME_OCCASION_ORDER = [
+  'new-year',
+  'winter-gifting',
+  'client-gifting',
+  'onboarding',
+  'recognition-rewards',
+  'farewell',
+  'christmas',
+  'diwali',
+];
+const occasionRank = (slug: string) => {
+  const i = HOME_OCCASION_ORDER.indexOf(slug);
+  return i === -1 ? HOME_OCCASION_ORDER.length : i;
+};
+
 export function ShopByOccasion({ initialData }: { initialData?: any[] }) {
   const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -21,7 +40,7 @@ export function ShopByOccasion({ initialData }: { initialData?: any[] }) {
     'Farewell': 'linear-gradient(135deg, #222222 0%, #5C5852 100%)',
   };
 
-  const { data: occasions, isLoading } = useQuery({
+  const { data: rawOccasions, isLoading } = useQuery({
     queryKey: ['pack-occasions'],
     queryFn: async () => {
       const res = await fetch('/api/pack-occasions');
@@ -32,6 +51,15 @@ export function ShopByOccasion({ initialData }: { initialData?: any[] }) {
     initialData,
     staleTime: 5 * 60 * 1000,
   });
+
+  // Stable sort: unlisted occasions keep their relative admin order.
+  const occasions = useMemo(
+    () =>
+      [...((rawOccasions as any[] | undefined) ?? [])].sort(
+        (a, b) => occasionRank(a.slug) - occasionRank(b.slug)
+      ),
+    [rawOccasions]
+  );
 
   // Desktop teaser shows the first 8 (with a See All link below) — the full
   // list lives at /occasions. The mobile slider pages through everything.
@@ -104,10 +132,11 @@ export function ShopByOccasion({ initialData }: { initialData?: any[] }) {
     <section className="py-16 md:py-24 bg-[#F5F1EB]">
       <div className="container">
         <h2 className="text-4xl md:text-5xl text-center mb-2 font-serif font-normal">
-          Shop by <span className="italic text-[#800020]">Occasions</span>
+          Corporate Gifts for Employees and Clients,{' '}
+          <span className="italic text-[#800020]">by Occasion</span>
         </h2>
         <p className="text-center text-[#5C5852] text-sm mb-12">
-          Find the perfect gift for every moment that matters.
+          Corporate gift hampers grouped by occasion, from New Year thank-yous to a new joiner&apos;s first day.
         </p>
 
         {/* Desktop / tablet: static grid */}
