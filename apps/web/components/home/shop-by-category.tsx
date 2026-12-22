@@ -43,9 +43,12 @@ export function ShopByCategory({ initialData }: { initialData?: any[] }) {
           .slice(0, 80),
       }));
     },
-    // Server-rendered on the homepage so category links are crawlable.
+    // Server-rendered on the homepage so category links are crawlable. The
+    // server copy (refreshed hourly by ISR) is kept as-is: /api/categories
+    // pads missing images with stock photos, which would replace the real
+    // product-photo fallbacks from getHomeCategories.
     initialData,
-    staleTime: 5 * 60 * 1000,
+    staleTime: initialData ? Infinity : 5 * 60 * 1000,
   });
 
   // Desktop teaser shows the first 6 (with a See All link below) — two full

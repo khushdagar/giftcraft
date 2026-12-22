@@ -13,6 +13,13 @@ export interface MediaLibraryEntry {
   productName: string | null;
   /** Object name in Spaces with the upload timestamp prefix stripped. */
   fileName: string;
+  kind: 'image' | 'video';
+  /** Top-level folder in the bucket (products, blog, categories…). */
+  folder: string;
+  /** Bytes. */
+  size: number;
+  /** Epoch ms of the upload. */
+  lastModified: number;
 }
 
 /** Cached entry + a pre-built lowercase haystack the search runs against. */
@@ -39,6 +46,7 @@ function pathOf(url: string): string {
 }
 
 const IMAGE_EXT = /\.(webp|jpe?g|png|gif|avif|svg)$/i;
+const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv)$/i;
 // Responsive variants generated at upload time ("-640w.webp" etc.) — same
 // picture, don't clutter the picker with them.
 const VARIANT_SUFFIX = /-\d+w\.[a-z0-9]+$/i;
@@ -59,15 +67,22 @@ async function loadLibrary(): Promise<CachedEntry[]> {
   const client = getS3Client();
   const { bucket, cdnEndpoint } = getBucketAndCdn();
 
-  const objects: { key: string; lastModified: number }[] = [];
+  const objects: { key: string; lastModified: number; size: number; kind: 'image' | 'video' }[] = [];
   let token: string | undefined;
   do {
     const res = await client.send(
       new ListObjectsV2Command({ Bucket: bucket, ContinuationToken: token })
     );
     for (const obj of res.Contents ?? []) {
-      if (!obj.Key || !IMAGE_EXT.test(obj.Key) || VARIANT_SUFFIX.test(obj.Key)) continue;
-      objects.push({ key: obj.Key, lastModified: obj.LastModified?.getTime() ?? 0 });
+      if (!obj.Key || VARIANT_SUFFIX.test(obj.Key)) continue;
+      const kind = IMAGE_EXT.test(obj.Key) ? 'image' : VIDEO_EXT.test(obj.Key) ? 'video' : null;
+      if (!kind) continue;
+      objects.push({
+        key: obj.Key,
+        lastModified: obj.LastModified?.getTime() ?? 0,
+        size: obj.Size ?? 0,
+        kind,
+      });
     }
     token = res.IsTruncated ? res.NextContinuationToken : undefined;
   } while (token);
@@ -101,7 +116,7 @@ async function loadLibrary(): Promise<CachedEntry[]> {
     }
   }
 
-  const items: CachedEntry[] = objects.map(({ key }) => {
+  const items: CachedEntry[] = objects.map(({ key, kind, size, lastModified }) => {
     const url = `${cdnEndpoint}/${key.split('/').map(encodeURIComponent).join('/')}`;
     const m = meta.get(`/${key}`);
     const fileName = fileNameOf(url);
@@ -110,6 +125,10 @@ async function loadLibrary(): Promise<CachedEntry[]> {
       altText: m?.altText ?? null,
       productName: m?.productName ?? null,
       fileName,
+      kind,
+      folder: key.includes('/') ? key.split('/')[0]! : '',
+      size,
+      lastModified,
       searchText: [fileName, key, m?.productName, m?.altText, m?.extra]
         .filter(Boolean)
         .join(' ')
@@ -140,8 +159,11 @@ export async function GET(request: NextRequest) {
     const search = (searchParams.get('search') || '').trim().toLowerCase();
     const limit = Math.min(Number(searchParams.get('limit')) || 50, 200);
     const offset = Math.max(Number(searchParams.get('offset')) || 0, 0);
+    // Defaults to images so the product image picker never receives videos.
+    const type = searchParams.get('type') || 'image';
 
-    const all = await loadLibrary();
+    const library = await loadLibrary();
+    const all = type === 'all' ? library : library.filter((m) => m.kind === type);
 
     let filtered = all;
     if (search) {
@@ -160,6 +182,11 @@ export async function GET(request: NextRequest) {
       media: page,
       total: filtered.length,
       hasMore: offset + page.length < filtered.length,
+      counts: {
+        all: library.length,
+        image: library.filter((m) => m.kind === 'image').length,
+        video: library.filter((m) => m.kind === 'video').length,
+      },
     });
   } catch (error) {
     console.error('Error loading media library:', error);

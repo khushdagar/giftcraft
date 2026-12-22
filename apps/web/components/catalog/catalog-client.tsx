@@ -206,10 +206,17 @@ export function CatalogClient({
   occasion,
   initialProducts,
   initialFilters,
+  setSizes,
 }: {
   pack?: CatalogPackContext;
   category?: CatalogCategoryContext;
   occasion?: CatalogOccasionContext;
+  /**
+   * Gift-set size per sub-category id ('2'…'5', 5 = five or more items).
+   * When given, a "2-in-1 … 5-in-1" pill filter shows above the grid
+   * (Corporate Gift Sets page). Omitted everywhere else.
+   */
+  setSizes?: Record<string, string>;
   /** Server-fetched products — makes the grid render in the initial HTML (SEO). */
   initialProducts?: Product[];
   initialFilters?: { categories: Category[]; occasions: Occasion[] };
@@ -262,6 +269,14 @@ export function CatalogClient({
   const [selectedRecipients, setSelectedRecipients] = useState<Set<string>>(new Set());
   const [ecoOnly, setEcoOnly] = useState(false);
   const [brandingOnly, setBrandingOnly] = useState(false);
+  const [selectedSizes, setSelectedSizes] = useState<Set<string>>(new Set());
+  // Homepage "See all 3-in-1 sets" links land here as ?set=3. Read on the
+  // client so the ISR page itself stays static.
+  useEffect(() => {
+    if (!setSizes) return;
+    const s = new URLSearchParams(window.location.search).get('set');
+    if (s && ['2', '3', '4', '5'].includes(s)) setSelectedSizes(new Set([s]));
+  }, [setSizes]);
   // Price band. Kept in sessionStorage so it survives a trip to a product page
   // and back — re-picking the same range on every return was the complaint.
   const {
@@ -538,6 +553,12 @@ export function CatalogClient({
       selectedOccasions.size === 0 || !!p.occasionIds?.some(id => selectedOccasions.has(id)),
     recipients: (p: Product) =>
       selectedRecipients.size === 0 || !!p.recipientTags?.some(t => selectedRecipients.has(t)),
+    sizes: (p: Product) =>
+      selectedSizes.size === 0 ||
+      !!p.categories?.some(c => {
+        const s = setSizes?.[c.categoryId];
+        return !!s && selectedSizes.has(s);
+      }),
     eco: (p: Product) => !ecoOnly || !!p.isEcoCertified,
     branding: (p: Product) => !brandingOnly || !!p.printingTechnique,
     price: (p: Product) => {
@@ -545,7 +566,7 @@ export function CatalogClient({
       const price = minTierPrice(p);
       return price >= priceMin && price <= priceMax;
     },
-  }), [searchWords, selectedCats, selectedBrands, selectedOccasions, selectedRecipients, ecoOnly, brandingOnly, priceMin, priceMax]);
+  }), [searchWords, selectedCats, selectedBrands, selectedOccasions, selectedRecipients, selectedSizes, setSizes, ecoOnly, brandingOnly, priceMin, priceMax]);
 
   type FacetKey = keyof typeof predicates;
 
@@ -561,6 +582,18 @@ export function CatalogClient({
       return cache.get(key)!;
     };
   }, [products, predicates]);
+
+  // Gift-set size pills — counted against every other active filter.
+  const sizeFacets = useMemo(() => {
+    if (!setSizes) return [];
+    const base = productsExcept('sizes');
+    return ['2', '3', '4', '5']
+      .map(size => ({
+        size,
+        count: base.filter(p => p.categories?.some(c => setSizes[c.categoryId] === size)).length,
+      }))
+      .filter(s => s.count > 0 || selectedSizes.has(s.size));
+  }, [setSizes, productsExcept, selectedSizes]);
 
   // Filter products
   const filtered = useMemo(() => {
@@ -588,6 +621,7 @@ export function CatalogClient({
       [...selectedOccasions].join(),
       [...selectedRecipients].join(),
       [...scopeExtras].join(),
+      [...selectedSizes].join(),
       ecoOnly,
       brandingOnly,
       priceMin,
@@ -701,6 +735,7 @@ export function CatalogClient({
     setSelectedBrands(new Set());
     setSelectedOccasions(new Set());
     setSelectedRecipients(new Set());
+    setSelectedSizes(new Set());
     setEcoOnly(false);
     setBrandingOnly(false);
     resetPriceRange({ min: priceRange.min || null, max: priceRange.max || null });
@@ -892,6 +927,31 @@ export function CatalogClient({
             {(priceMin !== null && priceMax !== null && (priceMin > (priceRange.min || 0) || priceMax < (priceRange.max || 3500))) && <button onClick={() => resetPriceRange({ min: priceRange.min || null, max: priceRange.max || null })} className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium rounded-full" style={{ background: '#FBF4F5', color: '#560015' }}>Price: {formatPrice(priceMin)}–{formatPrice(priceMax)} ✕</button>}
             {search && <button onClick={() => setSearch('')} className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium rounded-full" style={{ background: '#FBF4F5', color: '#560015' }}>Search: "{search}" ✕</button>}
             <button onClick={clearAll} className="inline-flex items-center gap-1 px-3 py-1 text-xs font-medium rounded-full" style={{ background: '#FAFAFA', color: '#5C5852' }}>Clear All</button>
+          </div>
+        )}
+
+        {sizeFacets.length > 0 && (
+          <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Items per set">
+            <span className="text-sm font-semibold text-ink mr-1">Items per set:</span>
+            {sizeFacets.map(({ size, count }) => {
+              const on = selectedSizes.has(size);
+              return (
+                <button
+                  key={size}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggleSetValue(setSelectedSizes, size)}
+                  className={`rounded-full border-2 px-4 py-1.5 text-sm font-semibold transition ${
+                    on
+                      ? 'border-[#800020] bg-[#800020] text-white'
+                      : 'border-[#E5DFD4] bg-white text-[#222222] hover:border-[#800020] hover:text-[#800020]'
+                  }`}
+                >
+                  {size === '5' ? '5-in-1 & more' : `${size}-in-1`}{' '}
+                  <span className={on ? 'text-white/80' : 'text-[#8F8A82]'}>({count})</span>
+                </button>
+              );
+            })}
           </div>
         )}
 

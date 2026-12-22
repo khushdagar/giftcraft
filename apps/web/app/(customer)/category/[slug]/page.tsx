@@ -12,6 +12,7 @@ import { ContentSection } from '@/components/seo/content-section';
 import { FaqSection } from '@/components/seo/faq-section';
 import { breadcrumbSchema, collectionPageSchema, faqPageSchema } from '@/lib/schema';
 import { withPageSeo } from '@/lib/page-seo';
+import { GIFT_SETS_SLUG, getGiftSetSizes } from '@/lib/gift-sets';
 
 // Server-rendered + ISR: the product grid (and every product link in it) is in
 // the initial HTML, and the page is cached between revalidations.
@@ -76,10 +77,13 @@ export default async function CategoryPage({ params }: { params: { slug: string 
   // The catalog UI needs the full product shape (variants, occasions, tags) and
   // the shared filter facets — fetched scoped to this category so the page
   // never pulls the whole catalogue just to display one slice of it.
-  const [products, filters, siblings] = await Promise.all([
+  const [products, filters, siblings, setSizes] = await Promise.all([
     getCatalogProducts(1000, category.id),
     getCatalogFilters(),
     getCategoryNav(),
+    // Corporate Gift Sets gets a "2-in-1 … 5-in-1" filter, read from its
+    // sub-category names. Every other category skips the query.
+    category.slug === GIFT_SETS_SLUG ? getGiftSetSizes(category.id) : Promise.resolve(undefined),
   ]);
 
   // The admin description is rich text (HTML) and must be sanitized here, on
@@ -136,6 +140,7 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         }}
         initialProducts={products as any[]}
         initialFilters={filters}
+        setSizes={setSizes}
       />
 
       <ContentSection heading={`About ${category.name}`} bodyHtml={belowHtml} />

@@ -174,6 +174,8 @@ export function PacksBrowser({
   const [fBrands, setFBrands] = useState<string[]>([]);
   const [fOccasions, setFOccasions] = useState<string[]>([]);
   const [fRecipients, setFRecipients] = useState<string[]>([]);
+  // Pack size ("3-in-1" etc.). '5' means five or more items.
+  const [fSizes, setFSizes] = useState<string[]>([]);
   // Price band. Held in sessionStorage so it survives navigating to a pack and
   // back, and carries between the budget/occasion listings.
   const {
@@ -194,12 +196,13 @@ export function PacksBrowser({
       brands: fBrands,
       occasions: fOccasions,
       recipients: fRecipients,
+      sizes: fSizes,
       priceMin,
       priceMax,
       search,
       sort,
     }),
-    [fCategories, fBrands, fOccasions, fRecipients, priceMin, priceMax, search, sort]
+    [fCategories, fBrands, fOccasions, fRecipients, fSizes, priceMin, priceMax, search, sort]
   );
 
   // Filtering, faceting, sorting and paging all happen on the server now — see
@@ -217,6 +220,7 @@ export function PacksBrowser({
   const brandFacets = listing.facets.brands;
   const occasionFacets = listing.facets.occasions;
   const recipientFacets = listing.facets.recipients;
+  const sizeFacets = listing.facets.sizes ?? [];
   const priceBounds = listing.facets.priceBounds;
 
   // A remembered band can come from a wider listing than this one — keep it
@@ -231,6 +235,7 @@ export function PacksBrowser({
     setFBrands([]);
     setFOccasions([]);
     setFRecipients([]);
+    setFSizes([]);
     setSearch('');
     resetPriceRange();
     setBrowsing(true);
@@ -259,6 +264,7 @@ export function PacksBrowser({
     fBrands.length > 0 ||
     fOccasions.length > 0 ||
     fRecipients.length > 0 ||
+    fSizes.length > 0 ||
     priceMin != null ||
     priceMax != null ||
     search.trim().length > 0;
@@ -268,6 +274,7 @@ export function PacksBrowser({
     setFBrands([]);
     setFOccasions([]);
     setFRecipients([]);
+    setFSizes([]);
     resetPriceRange();
     setSearch('');
   };
@@ -493,6 +500,34 @@ export function PacksBrowser({
                       ✕
                     </button>
                   </div>
+
+                  {/* Pack size — "2-in-1" … "5-in-1 & more" */}
+                  {sizeFacets.length > 0 && (
+                    <div className="mb-5 pb-4 border-b border-bdr">
+                      <p className="text-sm font-semibold text-ink mb-3">Items in Pack</p>
+                      <div className="flex flex-wrap gap-2">
+                        {sizeFacets.map(({ size, count }) => {
+                          const active = fSizes.includes(size);
+                          return (
+                            <button
+                              key={size}
+                              type="button"
+                              aria-pressed={active}
+                              onClick={() => setFSizes((p) => toggle(p, size))}
+                              className={`rounded-full border-2 px-3 py-1.5 text-xs font-semibold transition ${
+                                active
+                                  ? 'border-[#800020] bg-[#800020] text-white'
+                                  : 'border-bdr bg-white text-ink-2 hover:border-[#800020] hover:text-[#800020]'
+                              }`}
+                            >
+                              {size === '5' ? '5-in-1 & more' : `${size}-in-1`}{' '}
+                              <span className={active ? 'text-white/80' : 'text-ink-3'}>({count})</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Categories */}
                   {catFacets.length > 0 && (
