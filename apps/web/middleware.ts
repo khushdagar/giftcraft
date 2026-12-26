@@ -74,13 +74,26 @@ const SEARCHABLE_SITE_TOKEN = process.env.SEARCHABLE_SITE_TOKEN;
 const SEARCHABLE_API_KEY = process.env.SEARCHABLE_API_KEY;
 const SEARCHABLE_PRIVATE = /^\/(api|admin|dashboard|vendor|checkout|login|unauthorized)(\/|$)/;
 
+// SEARCHABLE_DEBUG=1 logs every captured request (and send failures) to the
+// runtime logs; the one-time line below says whether capture is on at all.
+const SEARCHABLE_DEBUG = process.env.SEARCHABLE_DEBUG === "1";
+let searchableLogged = false;
+
 export async function middleware(request: NextRequest, event: NextFetchEvent) {
+  if (!searchableLogged) {
+    searchableLogged = true;
+    console.log(
+      `[searchable] crawler capture ${SEARCHABLE_SITE_TOKEN && SEARCHABLE_API_KEY ? "ENABLED" : "DISABLED"}` +
+        ` (site token: ${SEARCHABLE_SITE_TOKEN ? "set" : "missing"}, api key: ${SEARCHABLE_API_KEY ? "set" : "missing"})`
+    );
+  }
   if (!SEARCHABLE_SITE_TOKEN || !SEARCHABLE_API_KEY) return appMiddleware(request, event);
   // withSearchable drops the NextFetchEvent, so wrap per request to keep it.
   return withSearchable(
     {
       siteToken: SEARCHABLE_SITE_TOKEN,
       apiKey: SEARCHABLE_API_KEY,
+      debug: SEARCHABLE_DEBUG,
       ignore: (path) => SEARCHABLE_PRIVATE.test(path),
     },
     (req) => appMiddleware(req, event)
