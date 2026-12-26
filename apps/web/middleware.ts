@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { NextRequest, NextFetchEvent } from "next/server";
+import { withSearchable } from "@searchablehq/middleware/nextjs";
 import { matchRedirect, type RedirectRule } from "@/lib/redirects";
 
 // ── SEO redirect rules ──────────────────────────────────────────────────────
@@ -64,9 +65,31 @@ function skipRedirects(pathname: string): boolean {
   );
 }
 
+// ── Searchable (LLM / AI-crawler analytics) ─────────────────────────────────
+// Reports storefront page requests (incl. GPTBot, ClaudeBot, PerplexityBot…)
+// to Searchable, fire-and-forget after our own middleware has answered.
+// Disabled when the env vars are missing (local dev). Private areas and API
+// routes are never reported — their paths/query strings can carry tokens.
+const SEARCHABLE_SITE_TOKEN = process.env.SEARCHABLE_SITE_TOKEN;
+const SEARCHABLE_API_KEY = process.env.SEARCHABLE_API_KEY;
+const SEARCHABLE_PRIVATE = /^\/(api|admin|dashboard|vendor|checkout|login|unauthorized)(\/|$)/;
+
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
+  if (!SEARCHABLE_SITE_TOKEN || !SEARCHABLE_API_KEY) return appMiddleware(request, event);
+  // withSearchable drops the NextFetchEvent, so wrap per request to keep it.
+  return withSearchable(
+    {
+      siteToken: SEARCHABLE_SITE_TOKEN,
+      apiKey: SEARCHABLE_API_KEY,
+      ignore: (path) => SEARCHABLE_PRIVATE.test(path),
+    },
+    (req) => appMiddleware(req, event)
+  )(request);
+}
+
 // Simple middleware that just redirects to login if no session cookie exists
 // Session verification happens server-side in pages (cannot use Prisma in Edge Runtime)
-export async function middleware(request: NextRequest, event: NextFetchEvent) {
+async function appMiddleware(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
 
   // ── Admin-managed SEO redirects ──
