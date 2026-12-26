@@ -3,6 +3,7 @@ import { DM_Sans, Playfair_Display } from "next/font/google";
 import { SessionProvider } from "@/components/auth/session-provider";
 import { Providers } from "@/components/providers";
 import { GoogleTagManager, GoogleTagManagerNoScript } from "@/components/analytics/gtm";
+import { SearchableAnalytics } from "@/components/analytics/searchable";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION, SITE_NOINDEX } from "@/lib/site";
 import "./globals.css";
 
@@ -89,6 +90,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en-IN" className={`${dmSans.variable} ${playfair.variable}`}>
       <head>
         <GoogleTagManager />
+        <SearchableAnalytics />
       </head>
       <body>
         {/* GTM's no-JS fallback — must be the first thing inside <body>. */}
