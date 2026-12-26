@@ -25,7 +25,7 @@ const DEFAULTS: Record<'budget' | 'occasions', Omit<CuratedPackEntry, 'image'>> 
     slug: 'occasions',
     name: 'By Occasion',
     description:
-      'Diwali, onboarding, client gifting, milestones — packs assembled for the moment you are gifting for.',
+      'New Year, winter gifting, onboarding, client appreciation & milestones — thoughtfully curated gift packs for every occasion.',
     gradient: 'linear-gradient(145deg, #3FA978 0%, #1F8A5C 45%, #134E36 100%)',
   },
 };
